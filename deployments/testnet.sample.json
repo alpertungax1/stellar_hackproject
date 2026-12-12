@@ -1,0 +1,20 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "protocolVersion": 30,
+  "status": "pending_live_deploy",
+  "note": "Run `npm run testnet:deploy` to deploy all 3 Protocol 30 contracts to Stellar Testnet and populate live Contract IDs and Transaction Hashes in deployments/testnet.json.",
+  "contracts": {
+    "priceGuard": null,
+    "pqTreasury": null,
+    "clearinghouse": null,
+    "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "publicLiveOracles": {
+    "reflectorExternalCexDex": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+    "redStoneMultiFeedAdapter": "CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3",
+    "chainlinkDataFeedsProxy": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4"
+  },
+  "transactions": []
+}

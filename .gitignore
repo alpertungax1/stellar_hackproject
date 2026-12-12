@@ -1,0 +1,23 @@
+# Dependencies & Build Artifacts
+node_modules/
+target/
+contracts/target/
+dist/
+.vite/
+test_snapshots/
+
+# Local Secrets & Ephemeral Keys
+.env
+.env.*
+!.env.example
+.orbitguard-keys.json
+*.keys.json
+*.secret
+*.key
+.stellar/
+
+# Agent & IDE Scratch
+.gemini/
+.DS_Store
+Thumbs.db
+*.log
