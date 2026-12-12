@@ -16,7 +16,7 @@ import {
 } from "@stellar/stellar-sdk";
 
 export const TESTNET_CONFIG = {
-  rpcUrl: "https://soroban-testnet.stellar.org",
+  rpcUrl: process.env.STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org",
   horizonUrl: "https://horizon-testnet.stellar.org",
   friendbotUrl: "https://friendbot.stellar.org",
   passphrase: Networks.TESTNET,
