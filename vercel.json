@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "{deployments,public/wasm}/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/openapi.json", "destination": "/api/index" },
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/((?!api/|openapi\\.json|wasm/).*)", "destination": "/index.html" }
+  ]
+}

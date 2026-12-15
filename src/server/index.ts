@@ -24,7 +24,10 @@ import {
 import { TESTNET_CONFIG, fetchDeployedOnChainState, fetchTestnetSnapshot } from "../sdk/testnetRpc.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = path.resolve(__dirname, "../..");
+const CANDIDATE_ROOT = path.resolve(__dirname, "../..");
+const ROOT_DIR = fs.existsSync(path.join(CANDIDATE_ROOT, "package.json"))
+  ? CANDIDATE_ROOT
+  : process.cwd();
 const PUBLIC_WASM_DIR = path.join(ROOT_DIR, "public", "wasm");
 const DIST_DIR = path.join(ROOT_DIR, "dist");
 const DEPLOYMENTS_PATH = path.join(ROOT_DIR, "deployments", "testnet.json");

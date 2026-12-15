@@ -85,6 +85,15 @@ npm run testnet:deploy
 ```
 This script generates ephemeral Testnet identities, funds them via Friendbot (no secrets stored in Git), deploys all 3 contracts, configures `OrbitPriceGuard`, binds a CAP-84 `W...` sub-account on `OrbitClearinghouse`, executes real on-chain `ML-DSA-65` guardian transactions, executes an autonomous AI agent `W...` payment, proves adversarial rejections, settles an MPP streaming channel, and writes verifiable Contract IDs and Transaction Hashes to `deployments/testnet.json`.
 
+### 4. Cloud / Container Deployment (Vercel or Docker) & Demo Script
+- **Vercel:** Preconfigured via [`vercel.json`](./vercel.json) and [`api/index.ts`](./api/index.ts) (bundles `dist/`, `deployments/`, and `public/wasm/`).
+- **Docker (Railway / Fly.io / Local Container):**
+  ```bash
+  docker build -t orbitguard .
+  docker run -p 4173:4173 orbitguard
+  ```
+- **2.5-Minute Judge Demo Video Script:** See [`docs/DEMO_VIDEO_SCRIPT.md`](./docs/DEMO_VIDEO_SCRIPT.md).
+
 ---
 
 ## Stellar Testnet Proofs & Explorer Links
