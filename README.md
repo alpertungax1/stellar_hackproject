@@ -3,6 +3,7 @@
 [![OrbitGuard CI](https://github.com/alpertungax1/stellar_hackproject/actions/workflows/ci.yml/badge.svg)](https://github.com/alpertungax1/stellar_hackproject/actions/workflows/ci.yml)
 
 **Live Production Demo:** https://orbitguard-protocol30.vercel.app (Web Console + Express 5 MPP `402` API + Live Testnet RPC)
+**Demo Video (3m43s Walkthrough):** https://youtu.be/AliYd_JeT8M
 
 Built for **Stellar Hacks: Full Orbit** targeting **Stellar Protocol 30 ("Bell")**.
 
@@ -44,6 +45,7 @@ OrbitGuard solves the three biggest operational risks facing autonomous AI agent
 - Web Console: https://orbitguard-protocol30.vercel.app
 - OpenAPI 3.1 MPP Discovery: https://orbitguard-protocol30.vercel.app/openapi.json
 - Live On-Chain Testnet State: https://orbitguard-protocol30.vercel.app/api/onchain-state
+- Demo Video (3m43s Walkthrough): https://youtu.be/AliYd_JeT8M
 
 ### Prerequisites
 - **Node.js** `>= 22.12.0`
