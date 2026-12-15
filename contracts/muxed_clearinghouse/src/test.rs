@@ -157,3 +157,53 @@ fn test_mpp_streaming_channel_lifecycle_and_expiry_refund() {
     assert_eq!(refunded, 50_000_000);
     assert_eq!(ch.get_channel(&ch2).unwrap().status, ChannelStatus::Expired);
 }
+
+#[test]
+fn test_non_monotonic_and_forged_mpp_commitments_rejected() {
+    let env = Env::default();
+    env.mock_all_auths();
+    env.ledger().set_timestamp(1_765_500_000);
+
+    let admin = Address::generate(&env);
+    let merchant = Address::generate(&env);
+    let payer = Address::generate(&env);
+
+    let sac = env.register_stellar_asset_contract_v2(admin.clone());
+    let token_addr = sac.address();
+    StellarAssetClient::new(&env, &token_addr).mint(&payer, &500_000_000);
+
+    let ch_id = env.register(OrbitClearinghouse, (admin,));
+    let ch = OrbitClearinghouseClient::new(&env, &ch_id);
+    ch.register_merchant(&merchant, &merchant);
+    ch.bind_subaccount(&merchant, &402002, &Symbol::new(&env, "ai_stream"));
+
+    let commit_sk = SigningKey::from_bytes(&[11_u8; 32]);
+    let commit_pk = BytesN::from_array(&env, &commit_sk.verifying_key().to_bytes());
+
+    let channel_id = ch.open_session(
+        &payer,
+        &merchant,
+        &token_addr,
+        &402002,
+        &commit_pk,
+        &50_000_000,
+        &3600,
+    );
+
+    let sig_10 = build_mpp_commitment_sig(&env, &ch_id, channel_id, 10_000_000, &commit_sk);
+    let s1 = ch.settle_session(&merchant, &channel_id, &10_000_000, &sig_10, &false);
+    assert_eq!(s1.delta_paid, 10_000_000);
+
+    // Same cumulative amount while keeping channel open is rejected.
+    assert_eq!(
+        ch.try_settle_session(&merchant, &channel_id, &10_000_000, &sig_10, &false),
+        Err(Ok(ClearingError::NonMonotonicCommitment))
+    );
+
+    // Lower cumulative amount even when closing is rejected.
+    let sig_9 = build_mpp_commitment_sig(&env, &ch_id, channel_id, 9_000_000, &commit_sk);
+    assert_eq!(
+        ch.try_settle_session(&merchant, &channel_id, &9_000_000, &sig_9, &true),
+        Err(Ok(ClearingError::NonMonotonicCommitment))
+    );
+}

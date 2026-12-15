@@ -6,6 +6,7 @@ import { OverviewTab, type OverviewTxRow } from "./components/OverviewTab";
 import { PqPolicyTab } from "./components/PqPolicyTab";
 import { PriceGuardTab } from "./components/PriceGuardTab";
 import { ProofDialog, type WasmArtifact } from "./components/ProofDialog";
+import type { DeployedOnChainState } from "../sdk/testnetRpc";
 
 type TabId = "overview" | "pq-lab" | "price-guard" | "mpp-muxed";
 
@@ -18,8 +19,12 @@ interface StatusPayload {
   deployment: {
     status?: string;
     contracts?: Record<string, string | null | undefined>;
+    verificationProofs?: {
+      pqGuardianFingerprintSha256?: string;
+    };
     transactions?: OverviewTxRow[];
   };
+  onChainState?: DeployedOnChainState | null;
   testnet: {
     connected: boolean;
     latestLedger: number | null;
@@ -32,6 +37,7 @@ interface StatusPayload {
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [status, setStatus] = useState<StatusPayload | null>(null);
+  const [refreshingOnChain, setRefreshingOnChain] = useState(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const proofDialogRef = useRef<HTMLDialogElement | null>(null);
 
@@ -43,6 +49,19 @@ export function App() {
         // Keep clean initial UI state if offline
       });
   }, []);
+
+  const refreshOnChainState = async () => {
+    setRefreshingOnChain(true);
+    try {
+      const res = await fetch("/api/onchain-state");
+      const data = (await res.json()) as { onChainState?: DeployedOnChainState | null };
+      if (data.onChainState) {
+        setStatus((prev) => (prev ? { ...prev, onChainState: data.onChainState } : prev));
+      }
+    } finally {
+      setRefreshingOnChain(false);
+    }
+  };
 
   // Modern Web Guidance: Same-Document View Transition + mandatory focus routing
   const switchTab = (next: TabId) => {
@@ -165,11 +184,22 @@ export function App() {
             protocolVersion={status?.testnet?.protocolVersion ?? 30}
             defaultDestinationW={defaultW}
             transactions={status?.deployment?.transactions ?? []}
+            onChainState={status?.onChainState ?? null}
+            expectedPqFingerprint={
+              status?.deployment?.verificationProofs?.pqGuardianFingerprintSha256 ?? null
+            }
+            onRefreshOnChain={refreshOnChainState}
+            refreshingOnChain={refreshingOnChain}
             onNavigate={(tab) => switchTab(tab)}
           />
         )}
 
-        {activeTab === "pq-lab" && <PqPolicyTab headingRef={headingRef} />}
+        {activeTab === "pq-lab" && (
+          <PqPolicyTab
+            headingRef={headingRef}
+            liveReflectorXlmUsd={status?.testnet?.reflectorXlmUsd ?? null}
+          />
+        )}
 
         {activeTab === "price-guard" && (
           <PriceGuardTab

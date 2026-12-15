@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Activity, AlertOctagon, ShieldCheck } from "lucide-react";
 
 interface GuardEvalResponse {
@@ -23,9 +23,18 @@ export function PriceGuardTab({
   liveReflectorXlmUsd: number | null;
 }) {
   const basePrice = liveReflectorXlmUsd ?? 0.42;
+  const userEditedRef = useRef(false);
   const [reflectorPrice, setReflectorPrice] = useState(Number(basePrice.toFixed(4)));
   const [redStonePrice, setRedStonePrice] = useState(Number((basePrice * 1.004).toFixed(4)));
   const [pushPrice, setPushPrice] = useState(Number((basePrice * 0.996).toFixed(4)));
+
+  useEffect(() => {
+    if (liveReflectorXlmUsd !== null && liveReflectorXlmUsd > 0 && !userEditedRef.current) {
+      setReflectorPrice(Number(liveReflectorXlmUsd.toFixed(4)));
+      setRedStonePrice(Number((liveReflectorXlmUsd * 1.004).toFixed(4)));
+      setPushPrice(Number((liveReflectorXlmUsd * 0.996).toFixed(4)));
+    }
+  }, [liveReflectorXlmUsd]);
   const [pushAge, setPushAge] = useState(12);
   const [maxDeviationBps, setMaxDeviationBps] = useState(300);
   const [circuitOpen, setCircuitOpen] = useState(false);
@@ -87,7 +96,10 @@ export function PriceGuardTab({
               type="number"
               step="0.001"
               value={reflectorPrice}
-              onChange={(e) => setReflectorPrice(Number(e.target.value))}
+              onChange={(e) => {
+                userEditedRef.current = true;
+                setReflectorPrice(Number(e.target.value));
+              }}
             />
           </div>
 
@@ -99,7 +111,10 @@ export function PriceGuardTab({
               type="number"
               step="0.001"
               value={redStonePrice}
-              onChange={(e) => setRedStonePrice(Number(e.target.value))}
+              onChange={(e) => {
+                userEditedRef.current = true;
+                setRedStonePrice(Number(e.target.value));
+              }}
             />
           </div>
 
@@ -112,7 +127,10 @@ export function PriceGuardTab({
                 type="number"
                 step="0.001"
                 value={pushPrice}
-                onChange={(e) => setPushPrice(Number(e.target.value))}
+                onChange={(e) => {
+                  userEditedRef.current = true;
+                  setPushPrice(Number(e.target.value));
+                }}
               />
             </div>
 

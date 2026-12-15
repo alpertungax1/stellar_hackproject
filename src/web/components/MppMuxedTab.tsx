@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRightLeft, Play, Radio } from "lucide-react";
 
 interface MuxedResp {
@@ -42,6 +42,15 @@ export function MppMuxedTab({
 }) {
   const [contractId, setContractId] = useState(defaultContractId);
   const [subaccountId, setSubaccountId] = useState("402001");
+
+  useEffect(() => {
+    if (
+      defaultContractId &&
+      contractId === "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM"
+    ) {
+      setContractId(defaultContractId);
+    }
+  }, [defaultContractId, contractId]);
   const [decodeInput, setDecodeInput] = useState("");
   const [muxedResult, setMuxedResult] = useState<MuxedResp | null>(null);
   const [muxedError, setMuxedError] = useState<string | null>(null);
@@ -103,7 +112,7 @@ export function MppMuxedTab({
       </h2>
 
       <div className="bento-grid">
-        <div className="card col-5" style={{ gridColumn: "span 5" }}>
+        <div className="card col-5">
           <div className="card-label">
             <span>CAP-84 Muxed Contract Address (W...)</span>
             <span className="badge badge-ok">Protocol 30</span>
@@ -167,7 +176,7 @@ export function MppMuxedTab({
           )}
         </div>
 
-        <div className="card col-7" style={{ gridColumn: "span 7" }}>
+        <div className="card col-7">
           <div className="card-label">
             <span>Live HTTP 402 MPP Streaming Channel Simulator</span>
             <span className="badge badge-amber">76B ORBIT_MPP_V1</span>

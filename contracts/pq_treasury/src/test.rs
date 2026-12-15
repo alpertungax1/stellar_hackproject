@@ -82,7 +82,7 @@ impl MockClearinghouse {
         _invoice_ref: Symbol,
     ) {
         payer.require_auth();
-        TokenClient::new(&env, &token).transfer(&payer, &env.current_contract_address(), &amount);
+        TokenClient::new(&env, &token).transfer(&payer, env.current_contract_address(), &amount);
     }
 }
 
@@ -589,4 +589,99 @@ fn test_router_cap84_muxed_w_address_and_cap71_delegation() {
     );
 
     assert_eq!(TokenClient::new(&h.env, &h.token_id).balance(&router_id), 100_000_000);
+}
+
+#[test]
+fn test_emergency_freeze_blocks_agent_until_pq_guardian_unfreezes() {
+    let env = Env::default();
+    let h = setup_harness(&env);
+    let payload = BytesN::from_array(&h.env, &[0x77_u8; 32]);
+
+    let agent_transfer_ctx = vec![
+        &h.env,
+        Context::Contract(ContractContext {
+            contract: h.token_id.clone(),
+            fn_name: Symbol::new(&h.env, "transfer"),
+            args: vec![
+                &h.env,
+                h.treasury_id.clone().into_val(&h.env),
+                h.merchant.clone().into_val(&h.env),
+                100_000_000_i128.into_val(&h.env),
+            ],
+        }),
+    ];
+
+    // Freeze via Tier 1 governance
+    let freeze_ctx = vec![
+        &h.env,
+        Context::Contract(ContractContext {
+            contract: h.treasury_id.clone(),
+            fn_name: Symbol::new(&h.env, "set_frozen"),
+            args: vec![&h.env, true.into_val(&h.env)],
+        }),
+    ];
+    assert_eq!(
+        h.env.try_invoke_contract_check_auth::<TreasuryError>(
+            &h.treasury_id,
+            &payload,
+            sign_pq(&h.env, &h.pq_sk, &payload, PQ_CONTEXT),
+            &freeze_ctx,
+        ),
+        Ok(())
+    );
+    h.client.set_frozen(&true);
+    assert!(h.client.get_summary().frozen);
+
+    // Bounded agent transfer is rejected while frozen
+    assert_eq!(
+        h.env.try_invoke_contract_check_auth::<TreasuryError>(
+            &h.treasury_id,
+            &payload,
+            sign_agent(&h.env, &h.agent_sk, &payload),
+            &agent_transfer_ctx,
+        ),
+        Err(Ok(TreasuryError::TreasuryFrozen))
+    );
+
+    // Agent cannot unfreeze itself (frozen gate returns TreasuryFrozen first)
+    let unfreeze_ctx = vec![
+        &h.env,
+        Context::Contract(ContractContext {
+            contract: h.treasury_id.clone(),
+            fn_name: Symbol::new(&h.env, "set_frozen"),
+            args: vec![&h.env, false.into_val(&h.env)],
+        }),
+    ];
+    assert_eq!(
+        h.env.try_invoke_contract_check_auth::<TreasuryError>(
+            &h.treasury_id,
+            &payload,
+            sign_agent(&h.env, &h.agent_sk, &payload),
+            &unfreeze_ctx,
+        ),
+        Err(Ok(TreasuryError::TreasuryFrozen))
+    );
+
+    // Tier 1 ML-DSA-65 Guardian unfreezes and restores agent execution
+    assert_eq!(
+        h.env.try_invoke_contract_check_auth::<TreasuryError>(
+            &h.treasury_id,
+            &payload,
+            sign_pq(&h.env, &h.pq_sk, &payload, PQ_CONTEXT),
+            &unfreeze_ctx,
+        ),
+        Ok(())
+    );
+    h.client.set_frozen(&false);
+    assert!(!h.client.get_summary().frozen);
+
+    assert_eq!(
+        h.env.try_invoke_contract_check_auth::<TreasuryError>(
+            &h.treasury_id,
+            &payload,
+            sign_agent(&h.env, &h.agent_sk, &payload),
+            &agent_transfer_ctx,
+        ),
+        Ok(())
+    );
 }

@@ -105,9 +105,51 @@ export function ProofDialog({
             <span>Contract Addresses &amp; CAP-84 W-Address</span>
           </div>
           <div className="code-box" style={{ marginTop: 10 }}>
-            <div>OrbitPriceGuard: {contracts.priceGuard ?? "Run npm run testnet:deploy"}</div>
-            <div>OrbitPqTreasury: {contracts.pqTreasury ?? "Run npm run testnet:deploy"}</div>
-            <div>OrbitClearinghouse: {contracts.clearinghouse ?? "Run npm run testnet:deploy"}</div>
+            <div>
+              OrbitPriceGuard:{" "}
+              {contracts.priceGuard ? (
+                <a
+                  href={`https://stellar.expert/explorer/testnet/contract/${contracts.priceGuard}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: "#38bdf8" }}
+                >
+                  {contracts.priceGuard}
+                </a>
+              ) : (
+                "Run npm run testnet:deploy"
+              )}
+            </div>
+            <div>
+              OrbitPqTreasury:{" "}
+              {contracts.pqTreasury ? (
+                <a
+                  href={`https://stellar.expert/explorer/testnet/contract/${contracts.pqTreasury}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: "#38bdf8" }}
+                >
+                  {contracts.pqTreasury}
+                </a>
+              ) : (
+                "Run npm run testnet:deploy"
+              )}
+            </div>
+            <div>
+              OrbitClearinghouse:{" "}
+              {contracts.clearinghouse ? (
+                <a
+                  href={`https://stellar.expert/explorer/testnet/contract/${contracts.clearinghouse}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: "#38bdf8" }}
+                >
+                  {contracts.clearinghouse}
+                </a>
+              ) : (
+                "Run npm run testnet:deploy"
+              )}
+            </div>
             <div>Default W-Address: {defaultDestinationW}</div>
           </div>
         </div>

@@ -1,3 +1,6 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { createServer, type Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Address, Keypair, StrKey } from "@stellar/stellar-sdk";
@@ -234,5 +237,118 @@ describe("OrbitGuard Express 5 MPP 402 & API Integration", () => {
 
     const statusRes = await fetch(`${baseUrl}/api/status?offline=1`);
     expect(statusRes.status).toBe(200);
+  });
+
+  it("verifies checked-in WASM binaries are < 128 KB and match deployments/testnet.json SHA-256 checksums", () => {
+    const manifestPath = path.resolve(process.cwd(), "deployments", "testnet.json");
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+      wasmChecksums: Record<string, { bytes: number; sha256: string }>;
+    };
+
+    const artifacts = [
+      { key: "orbit_price_guard", file: "orbit_price_guard.wasm" },
+      { key: "orbit_pq_treasury", file: "orbit_pq_treasury.wasm" },
+      { key: "orbit_clearinghouse", file: "orbit_clearinghouse.wasm" },
+    ];
+
+    for (const art of artifacts) {
+      const buf = fs.readFileSync(path.resolve(process.cwd(), "public", "wasm", art.file));
+      expect(buf.length).toBeLessThanOrEqual(131_072);
+      const digest = crypto.createHash("sha256").update(buf).digest("hex");
+      expect(digest).toBe(manifest.wasmChecksums[art.key].sha256);
+    }
+  });
+
+  it("enforces all OrbitPqTreasury __check_auth policy tiers and adversarial blocks via /api/treasury/simulate-policy", async () => {
+    const postSim = async (body: Record<string, unknown>) => {
+      const res = await fetch(`${baseUrl}/api/treasury/simulate-policy`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      expect(res.status).toBe(200);
+      return (await res.json()) as { allowed: boolean; code: string };
+    };
+
+    expect((await postSim({ signerTier: "pq_guardian", action: "admin_unfreeze" })).allowed).toBe(true);
+    expect(
+      (
+        await postSim({
+          signerTier: "agent",
+          action: "pay_muxed",
+          amountTokens: 15,
+          tokenPriceUsd: 0.42,
+          dailySpentUsd: 12,
+          perTxCapUsd: 20,
+          dailyCapUsd: 50,
+          merchantApproved: true,
+        })
+      ).allowed,
+    ).toBe(true);
+
+    expect((await postSim({ signerTier: "agent", action: "approve" })).code).toBe(
+      "TreasuryError::DisallowedFunction (#7)",
+    );
+    expect((await postSim({ signerTier: "agent", action: "admin_unfreeze" })).code).toBe(
+      "TreasuryError::PqRequiredForAdmin (#3)",
+    );
+    expect((await postSim({ signerTier: "agent", treasuryFrozen: true })).code).toBe(
+      "TreasuryError::TreasuryFrozen (#2)",
+    );
+    expect(
+      (
+        await postSim({
+          signerTier: "agent",
+          action: "pay_muxed",
+          amountTokens: 70,
+          tokenPriceUsd: 0.42,
+          perTxCapUsd: 20,
+        })
+      ).code,
+    ).toBe("TreasuryError::PerTxUsdLimitExceeded (#11)");
+    expect(
+      (
+        await postSim({
+          signerTier: "agent",
+          action: "pay_muxed",
+          amountTokens: 30,
+          tokenPriceUsd: 0.42,
+          dailySpentUsd: 45,
+          perTxCapUsd: 20,
+          dailyCapUsd: 50,
+        })
+      ).code,
+    ).toBe("TreasuryError::DailyUsdLimitExceeded (#12)");
+  });
+
+  it("encodes, decodes, and rejects malformed CAP-84 W-addresses via /api/crypto/muxed", async () => {
+    const encRes = await fetch(`${baseUrl}/api/crypto/muxed`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ subaccountId: "402001" }),
+    });
+    expect(encRes.status).toBe(200);
+    const encJson = (await encRes.json()) as { mode: string; wAddress: string };
+    expect(encJson.mode).toBe("encode");
+    expect(encJson.wAddress.startsWith("W")).toBe(true);
+
+    const decRes = await fetch(`${baseUrl}/api/crypto/muxed`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ wAddress: encJson.wAddress }),
+    });
+    expect(decRes.status).toBe(200);
+    const decJson = (await decRes.json()) as { mode: string; subaccountId: string };
+    expect(decJson.mode).toBe("decode");
+    expect(decJson.subaccountId).toBe("402001");
+
+    const badRes = await fetch(`${baseUrl}/api/crypto/muxed`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ wAddress: "BAD_ADDRESS" }),
+    });
+    expect(badRes.status).toBe(400);
+    const badJson = (await badRes.json()) as { error?: string };
+    expect(badJson.error).toBeTruthy();
   });
 });

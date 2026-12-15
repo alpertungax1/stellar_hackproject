@@ -1,5 +1,7 @@
 # OrbitGuard — Post-Quantum Bounded AI Treasury, Multi-Oracle Price Guard & CAP-84 `W`-Address MPP Clearinghouse
 
+[![OrbitGuard CI](https://github.com/alpertungax1/stellar_hackproject/actions/workflows/ci.yml/badge.svg)](https://github.com/alpertungax1/stellar_hackproject/actions/workflows/ci.yml)
+
 Built for **Stellar Hacks: Full Orbit** targeting **Stellar Protocol 30 ("Bell")**.
 
 OrbitGuard solves the three biggest operational risks facing autonomous AI agents and institutional treasuries on Stellar's $5B+ RWA and stablecoin economy:
@@ -53,6 +55,10 @@ Then open:
 ### 2. Full Verification Suite (Rust Contracts + TypeScript + Vitest + Vite Build)
 ```bash
 npm run verify
+```
+Or verify the **live deployed Stellar Testnet contracts & WASM SHA-256 checksums** in 2 seconds with zero secrets and zero Rust installation required:
+```bash
+npm run testnet:verify
 ```
 Or individually:
 ```bash

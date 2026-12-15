@@ -1,0 +1,46 @@
+name: OrbitGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Rust & TypeScript Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable & clippy
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run Soroban contract tests
+        run: cargo test --workspace
+
+      - name: Run Clippy lints (zero warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest unit & HTTP 402 integration tests
+        run: npm test
+
+      - name: Build production web console
+        run: npm run build:web

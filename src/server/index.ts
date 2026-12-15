@@ -21,7 +21,7 @@ import {
   verifyMlDsa65,
   verifyMppCommitment,
 } from "../sdk/protocol30.js";
-import { TESTNET_CONFIG, fetchTestnetSnapshot } from "../sdk/testnetRpc.js";
+import { TESTNET_CONFIG, fetchDeployedOnChainState, fetchTestnetSnapshot } from "../sdk/testnetRpc.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "../..");
@@ -183,8 +183,16 @@ export function createOrbitApp() {
 
   app.get("/api/status", async (req: Request, res: Response) => {
     const skipRpc = req.query.offline === "1";
-    const testnet = skipRpc ? null : await fetchTestnetSnapshot();
     const deployment = readDeploymentJson();
+    const contracts = (deployment.contracts ?? {}) as {
+      priceGuard?: string | null;
+      pqTreasury?: string | null;
+      clearinghouse?: string | null;
+      xlmSac?: string | null;
+    };
+    const [testnet, onChainState] = skipRpc
+      ? [null, null]
+      : await Promise.all([fetchTestnetSnapshot(), fetchDeployedOnChainState(contracts)]);
     res.json({
       project: "OrbitGuard",
       protocolTarget: "Stellar Protocol 30 (Bell)",
@@ -193,11 +201,33 @@ export function createOrbitApp() {
       wasmArtifacts: readWasmArtifacts(),
       deployment,
       testnet,
+      onChainState,
       cryptoSpecs: {
         mlDsa65: ML_DSA_65_SIZES,
         ed25519: ED25519_SIZES,
         pqContext: PQ_CONTEXT_STRING,
       },
+    });
+  });
+
+  app.get("/api/onchain-state", async (_req: Request, res: Response) => {
+    const deployment = readDeploymentJson();
+    const contracts = (deployment.contracts ?? {}) as {
+      priceGuard?: string | null;
+      pqTreasury?: string | null;
+      clearinghouse?: string | null;
+      xlmSac?: string | null;
+    };
+    const proofs = (deployment.verificationProofs ?? {}) as {
+      pqGuardianFingerprintSha256?: string;
+    };
+    const onChainState = await fetchDeployedOnChainState(contracts);
+    const expectedFp = proofs.pqGuardianFingerprintSha256 ?? null;
+    const actualFp = onChainState?.treasury?.pqKeyFingerprintHex ?? null;
+    res.json({
+      ok: Boolean(onChainState),
+      fingerprintVerified: Boolean(expectedFp && actualFp && expectedFp === actualFp),
+      onChainState,
     });
   });
 

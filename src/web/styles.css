@@ -211,8 +211,16 @@ select {
   grid-column: span 4;
 }
 
+.col-5 {
+  grid-column: span 5;
+}
+
 .col-6 {
   grid-column: span 6;
+}
+
+.col-7 {
+  grid-column: span 7;
 }
 
 .col-8 {
@@ -228,6 +236,8 @@ select {
   .col-4 {
     grid-column: span 6;
   }
+  .col-5,
+  .col-7,
   .col-8 {
     grid-column: span 12;
   }
@@ -236,7 +246,9 @@ select {
 @media (max-width: 680px) {
   .col-3,
   .col-4,
+  .col-5,
   .col-6,
+  .col-7,
   .col-8 {
     grid-column: span 12;
   }

@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify": "cargo test --workspace && npm run typecheck && npm test && npm run build:web",
-    "testnet:deploy": "tsx scripts/deploy-and-verify-testnet.ts"
+    "testnet:deploy": "tsx scripts/deploy-and-verify-testnet.ts",
+    "testnet:verify": "tsx scripts/verify-live-testnet.ts"
   },
   "dependencies": {
     "@noble/post-quantum": "0.7.1",

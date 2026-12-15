@@ -1,4 +1,5 @@
 #![no_std]
+#![cfg_attr(not(target_arch = "wasm32"), allow(clippy::needless_borrows_for_generic_args))]
 
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contractmeta, contracttype,
@@ -470,7 +471,7 @@ impl OrbitClearinghouse {
             return Err(ClearingError::NonMonotonicCommitment);
         }
 
-        // Verify the 72-byte domain-separated ORBIT_MPP_V1 commitment signature.
+        // Verify the 76-byte domain-separated ORBIT_MPP_V1 commitment signature.
         let mut msg = Bytes::from_slice(&env, b"ORBIT_MPP_V1");
         msg.append(&env.current_contract_address().to_xdr(&env));
         msg.append(&Bytes::from_array(&env, &channel_id.to_be_bytes()));

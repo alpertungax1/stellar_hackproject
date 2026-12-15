@@ -1,4 +1,5 @@
-import { Activity, Cpu, Layers, Lock, ShieldAlert, Wallet } from "lucide-react";
+import { Activity, Cpu, Layers, Lock, RefreshCw, ShieldAlert, Wallet } from "lucide-react";
+import type { DeployedOnChainState } from "../../sdk/testnetRpc";
 
 export interface OverviewTxRow {
   step: string;
@@ -18,6 +19,10 @@ export interface OverviewTabProps {
   protocolVersion: number | null;
   defaultDestinationW: string;
   transactions: OverviewTxRow[];
+  onChainState?: DeployedOnChainState | null;
+  expectedPqFingerprint?: string | null;
+  onRefreshOnChain?: () => void;
+  refreshingOnChain?: boolean;
   onNavigate: (tab: "pq-lab" | "price-guard" | "mpp-muxed") => void;
 }
 
@@ -64,10 +69,19 @@ export function OverviewTab({
   protocolVersion,
   defaultDestinationW,
   transactions,
+  onChainState = null,
+  expectedPqFingerprint = null,
+  onRefreshOnChain,
+  refreshingOnChain = false,
   onNavigate,
 }: OverviewTabProps) {
   const rows = transactions.length > 0 ? transactions : SAMPLE_PROOF_ROWS;
   const dailyBudgetPct = 28;
+  const fpMatched = Boolean(
+    expectedPqFingerprint &&
+      onChainState?.treasury?.pqKeyFingerprintHex &&
+      expectedPqFingerprint === onChainState.treasury.pqKeyFingerprintHex,
+  );
 
   return (
     <section aria-labelledby="overview-heading">
@@ -201,6 +215,98 @@ export function OverviewTab({
               </button>
             </div>
           </div>
+        </div>
+
+        <div className="card col-12">
+          <div className="card-label">
+            <span>Live On-Chain Contract State (Soroban Testnet RPC)</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span className={`badge ${onChainState ? "badge-ok" : "badge-amber"}`}>
+                {fpMatched
+                  ? "ML-DSA-65 Fingerprint Verified"
+                  : onChainState
+                    ? "Live RPC Synced"
+                    : "Awaiting Live RPC"}
+              </span>
+              {onRefreshOnChain && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={refreshingOnChain}
+                  onClick={onRefreshOnChain}
+                  style={{ minHeight: 34, padding: "6px 12px", fontSize: "0.8rem" }}
+                >
+                  <RefreshCw size={14} aria-hidden="true" />
+                  {refreshingOnChain ? "Querying..." : "Refresh Live RPC"}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {onChainState ? (
+            <div className="flow-grid">
+              <div className="card-subtle">
+                <div style={{ fontWeight: 600 }}>OrbitPqTreasury</div>
+                <div className="kpi-meta" style={{ marginTop: 6 }}>
+                  {onChainState.treasury ? (
+                    <>
+                      Authorized Txs: <strong>{onChainState.treasury.txCount}</strong> | Settled:{" "}
+                      <strong>${onChainState.treasury.totalAgentSettledUsd.toFixed(2)}</strong>
+                      <br />
+                      Status:{" "}
+                      <strong>{onChainState.treasury.frozen ? "FROZEN" : "ACTIVE"}</strong> | Key:{" "}
+                      <code>{onChainState.treasury.pqKeyFingerprintHex.slice(0, 12)}...</code>
+                    </>
+                  ) : (
+                    "Contract summary unavailable"
+                  )}
+                </div>
+              </div>
+
+              <div className="card-subtle">
+                <div style={{ fontWeight: 600 }}>OrbitClearinghouse</div>
+                <div className="kpi-meta" style={{ marginTop: 6 }}>
+                  {onChainState.clearinghouse ? (
+                    <>
+                      Receipts: <strong>{onChainState.clearinghouse.receiptCount}</strong> | MPP
+                      Channels: <strong>{onChainState.clearinghouse.channelCount}</strong>
+                      <br />
+                      Total Settled:{" "}
+                      <strong>{onChainState.clearinghouse.totalSettledXlm.toFixed(2)} XLM</strong>
+                      {onChainState.clearinghouse.subaccount402001
+                        ? ` | #402001 Bal: ${onChainState.clearinghouse.subaccount402001.balanceXlm.toFixed(2)} XLM`
+                        : ""}
+                    </>
+                  ) : (
+                    "Clearinghouse stats unavailable"
+                  )}
+                </div>
+              </div>
+
+              <div className="card-subtle">
+                <div style={{ fontWeight: 600 }}>OrbitPriceGuard</div>
+                <div className="kpi-meta" style={{ marginTop: 6 }}>
+                  {onChainState.priceGuard ? (
+                    <>
+                      Quorum: <strong>{onChainState.priceGuard.minQuorum}</strong> | Max Spread:{" "}
+                      <strong>{onChainState.priceGuard.maxDeviationBps} bps</strong>
+                      <br />
+                      Circuit Breaker:{" "}
+                      <strong>{onChainState.priceGuard.circuitOpen ? "OPEN" : "CLOSED"}</strong> |
+                      Asset: <code>{onChainState.priceGuard.asset}</code>
+                    </>
+                  ) : (
+                    "PriceGuard policy unavailable"
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="kpi-meta" style={{ margin: 0 }}>
+              Click <strong>Refresh Live RPC</strong> to simulate live read-only Soroban queries
+              against the 3 deployed Testnet contracts.
+            </p>
+          )}
         </div>
 
         <div className="card col-12">

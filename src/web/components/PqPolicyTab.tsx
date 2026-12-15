@@ -35,9 +35,12 @@ interface PolicyResult {
 
 export function PqPolicyTab({
   headingRef,
+  liveReflectorXlmUsd = null,
 }: {
   headingRef: React.RefObject<HTMLHeadingElement | null>;
+  liveReflectorXlmUsd?: number | null;
 }) {
+  const unitPriceUsd = liveReflectorXlmUsd && liveReflectorXlmUsd > 0 ? liveReflectorXlmUsd : 0.42;
   const [pqResult, setPqResult] = useState<PqResult | null>(null);
   const [pqBusy, setPqBusy] = useState(false);
 
@@ -68,7 +71,7 @@ export function PqPolicyTab({
       signerTier,
       action,
       amountTokens,
-      tokenPriceUsd: 0.42,
+      tokenPriceUsd: unitPriceUsd,
       merchantApproved,
       treasuryFrozen,
       circuitBreakerOpen,
@@ -197,13 +200,13 @@ export function PqPolicyTab({
           <div className="field">
             <label htmlFor="xlm-amount">
               Spend Amount: <strong>{amountTokens} XLM</strong> (~$
-              {(amountTokens * 0.42).toFixed(2)} USD at $0.42/XLM)
+              {(amountTokens * unitPriceUsd).toFixed(2)} USD at ${unitPriceUsd.toFixed(4)}/XLM)
             </label>
             <input
               id="xlm-amount"
               type="range"
               min={1}
-              max={150}
+              max={250}
               value={amountTokens}
               className="range-input"
               onChange={(e) => setAmountTokens(Number(e.target.value))}
@@ -245,23 +248,24 @@ export function PqPolicyTab({
               type="button"
               className="btn btn-secondary"
               onClick={() => {
+                const overCapTokens = Math.max(70, Math.ceil(29.4 / unitPriceUsd));
                 setSignerTier("agent");
                 setAction("pay_muxed");
-                setAmountTokens(70);
+                setAmountTokens(overCapTokens);
                 setMerchantApproved(true);
                 setTreasuryFrozen(false);
                 setCircuitBreakerOpen(false);
                 void runPolicySim({
                   signerTier: "agent",
                   action: "pay_muxed",
-                  amountTokens: 70,
+                  amountTokens: overCapTokens,
                   merchantApproved: true,
                   treasuryFrozen: false,
                   circuitBreakerOpen: false,
                 });
               }}
             >
-              Preset: Over-Cap Agent ($29.40)
+              Preset: Over-Cap Agent ($29.40+)
             </button>
           </div>
 
