@@ -26,10 +26,14 @@ import {
   signMppCommitment,
   toScAgentPolicy,
 } from "../src/sdk/protocol30.js";
-import { TESTNET_CONFIG, invokeWithCustomAccountAuth } from "../src/sdk/testnetRpc.js";
+import {
+  TESTNET_CONFIG,
+  fetchTestnetSnapshot,
+  invokeWithCustomAccountAuth,
+} from "../src/sdk/testnetRpc.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = path.resolve(__dirname, "../..");
+const ROOT_DIR = path.resolve(__dirname, "..");
 const WASM_DIR = path.join(ROOT_DIR, "public", "wasm");
 const DEPLOY_OUT = path.join(ROOT_DIR, "deployments", "testnet.json");
 
@@ -229,12 +233,12 @@ async function main() {
     }),
   );
 
-  const makeSourceScVal = (sourceId: number, kindName: string, addr: string) =>
+  const makeSourceScVal = (sourceId: number, kindCode: number, addr: string) =>
     nativeToScVal(
       {
         contract_addr: Address.fromString(addr),
         enabled: true,
-        kind: xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(kindName)]),
+        kind: kindCode,
         remote_symbol: "XLM",
         source_id: sourceId,
       },
@@ -242,7 +246,7 @@ async function main() {
         type: {
           contract_addr: ["symbol", null],
           enabled: ["symbol", "bool"],
-          kind: ["symbol", null],
+          kind: ["symbol", "u32"],
           remote_symbol: ["symbol", "symbol"],
           source_id: ["symbol", "u32"],
         },
@@ -255,23 +259,27 @@ async function main() {
     op: pgContract.call(
       "register_source",
       xlmSym,
-      makeSourceScVal(1, "Sep40Reflector", TESTNET_CONFIG.reflectorCexDex),
+      makeSourceScVal(1, 1, TESTNET_CONFIG.reflectorCexDex),
     ),
     label: "register_source:reflector",
   });
   await submitStandardTx({
     server,
     signer: admin,
-    op: pgContract.call("register_source", xlmSym, makeSourceScVal(2, "PushFeed", admin.publicKey())),
+    op: pgContract.call("register_source", xlmSym, makeSourceScVal(2, 0, admin.publicKey())),
     label: "register_source:push2",
   });
   await submitStandardTx({
     server,
     signer: admin,
-    op: pgContract.call("register_source", xlmSym, makeSourceScVal(3, "PushFeed", admin.publicKey())),
+    op: pgContract.call("register_source", xlmSym, makeSourceScVal(3, 0, admin.publicKey())),
     label: "register_source:push3",
   });
 
+  const liveSnap = await fetchTestnetSnapshot(TESTNET_CONFIG.rpcUrl);
+  const anchorUsd = liveSnap.reflectorXlmUsd && liveSnap.reflectorXlmUsd > 0 ? liveSnap.reflectorXlmUsd : 0.42;
+  const price2 = BigInt(Math.round(anchorUsd * 10_000_000));
+  const price3 = BigInt(Math.round(anchorUsd * 1.004 * 10_000_000));
   const nowSec = BigInt(Math.floor(Date.now() / 1000));
   await submitStandardTx({
     server,
@@ -281,7 +289,7 @@ async function main() {
       Address.fromString(admin.publicKey()).toScVal(),
       xlmSym,
       nativeToScVal(2, { type: "u32" }),
-      nativeToScVal(4_200_000n, { type: "i128" }),
+      nativeToScVal(price2, { type: "i128" }),
       nativeToScVal(nowSec, { type: "u64" }),
     ),
     label: "push_price:2",
@@ -299,7 +307,7 @@ async function main() {
         Address.fromString(admin.publicKey()).toScVal(),
         xlmSym,
         nativeToScVal(3, { type: "u32" }),
-        nativeToScVal(4_220_000n, { type: "i128" }),
+        nativeToScVal(price3, { type: "i128" }),
         nativeToScVal(nowSec, { type: "u64" }),
       ),
       label: "push_price:3",
@@ -457,7 +465,7 @@ async function main() {
         Address.fromString(pqTreasuryDeploy.contractId).toScVal(),
         Address.fromString(xlmSac).toScVal(),
         Address.fromString(destinationW).toScVal(),
-        nativeToScVal(1_000_000_000n, { type: "i128" }), // 100 XLM (~$42 > $20 cap)
+        nativeToScVal(BigInt(Math.ceil((25 / anchorUsd) * 10_000_000)), { type: "i128" }), // ~$25 > $20 cap
         nativeToScVal("too_big", { type: "symbol" }),
       ],
       customSigners: agentSignerMap,

@@ -1,0 +1,117 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "protocolVersion": 30,
+  "status": "verified_on_testnet",
+  "deployedAt": "2026-12-15T14:12:22.247Z",
+  "contracts": {
+    "priceGuard": "CBSZUI52WOAJQBJ44TVPGFLR37JHP223NLFOUMBHEW5UK7X53L36IH23",
+    "pqTreasury": "CCIJLDYXVXYVZDADJJSRZYP2ML7FPTNUHCUZPC5RR46R5KSSTJLLLNEJ",
+    "clearinghouse": "CA6O7KXCEKBI3S5TZFQ3Q45W3DJWEBKVXA3JJRNT4KSLP4TFPTLRTNW3",
+    "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "wasmChecksums": {
+    "orbit_price_guard": {
+      "bytes": 14058,
+      "sha256": "11105bcf1f0dabdf5fc80d547469c0239d0f23a581200e2288d184f8325af994"
+    },
+    "orbit_pq_treasury": {
+      "bytes": 18271,
+      "sha256": "b42b118a9f7721a10874a4407d3a43d57fa88d30ff9fa68671e99d979f8bdb47"
+    },
+    "orbit_clearinghouse": {
+      "bytes": 15886,
+      "sha256": "9745fe529cebbd776b9c45189c4e4eb3622fefefe4ba0e9a97d811685d4efcef"
+    }
+  },
+  "verificationProofs": {
+    "pqGuardianFingerprintSha256": "8de55774632899ea0142e7c91471f9faf072ad9129de48da745f79b76213fcdd",
+    "cap84MuxedWAddress": "WA6O7KXCEKBI3S5TZFQ3Q45W3DJWEBKVXA3JJRNT4KSLP4TFPTLRSAAAAAAAABRCKFCL4",
+    "overBudgetRejected": true,
+    "forgedMlDsa65Rejected": true,
+    "mppChannelId": "1"
+  },
+  "transactions": [
+    {
+      "step": "Configure XLM guard policy",
+      "contract": "CBSZUI52WOAJQBJ44TVPGFLR37JHP223NLFOUMBHEW5UK7X53L36IH23",
+      "method": "configure_asset",
+      "authTier": "Admin Ed25519",
+      "hash": "7cfd1cdc89552b53c653d8c7039701218af1e6cfcbd92c0cb354275cb7744d9a",
+      "cpuInstructions": 714537,
+      "feeChargedStroops": "1617087",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/7cfd1cdc89552b53c653d8c7039701218af1e6cfcbd92c0cb354275cb7744d9a"
+    },
+    {
+      "step": "Push quorum feed #3 & verify multi-oracle median",
+      "contract": "CBSZUI52WOAJQBJ44TVPGFLR37JHP223NLFOUMBHEW5UK7X53L36IH23",
+      "method": "push_price",
+      "authTier": "Feeder Ed25519",
+      "hash": "9643b2fcfea5a1de350c19bfc2bf47b092524287137cfb2c8f9be823ea39f419",
+      "cpuInstructions": 705215,
+      "feeChargedStroops": "1119375",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/9643b2fcfea5a1de350c19bfc2bf47b092524287137cfb2c8f9be823ea39f419"
+    },
+    {
+      "step": "Bind CAP-84 W... sub-account #402001",
+      "contract": "CA6O7KXCEKBI3S5TZFQ3Q45W3DJWEBKVXA3JJRNT4KSLP4TFPTLRTNW3",
+      "method": "bind_subaccount",
+      "authTier": "Merchant Ed25519",
+      "hash": "5c08010b9a70763ebd575cf9ca3026c11f6a1d6ce208e5776f39ca89ad3e6b19",
+      "cpuInstructions": 703380,
+      "feeChargedStroops": "1403540",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/5c08010b9a70763ebd575cf9ca3026c11f6a1d6ce208e5776f39ca89ad3e6b19"
+    },
+    {
+      "step": "Register XLM SAC on OrbitPqTreasury",
+      "contract": "CCIJLDYXVXYVZDADJJSRZYP2ML7FPTNUHCUZPC5RR46R5KSSTJLLLNEJ",
+      "method": "register_token",
+      "authTier": "Tier 1: ML-DSA-65 (CAP-87)",
+      "hash": "d72c847fb0d4b662c9b920d41fecf93878c4f7007271a9d73a5e8ccedc639944",
+      "cpuInstructions": 4224809,
+      "feeChargedStroops": "871562",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/d72c847fb0d4b662c9b920d41fecf93878c4f7007271a9d73a5e8ccedc639944"
+    },
+    {
+      "step": "Provision bounded AI Agent session ($20/tx, $50/day)",
+      "contract": "CCIJLDYXVXYVZDADJJSRZYP2ML7FPTNUHCUZPC5RR46R5KSSTJLLLNEJ",
+      "method": "upsert_agent",
+      "authTier": "Tier 1: ML-DSA-65 (CAP-87)",
+      "hash": "bf0e9ba935833890ba26fd87d9fe5b519f8ab607b76c26193acd490975853d42",
+      "cpuInstructions": 4333637,
+      "feeChargedStroops": "1915931",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/bf0e9ba935833890ba26fd87d9fe5b519f8ab607b76c26193acd490975853d42"
+    },
+    {
+      "step": "AI Agent pays CAP-84 W... sub-account #402001",
+      "contract": "CA6O7KXCEKBI3S5TZFQ3Q45W3DJWEBKVXA3JJRNT4KSLP4TFPTLRTNW3",
+      "method": "pay_muxed",
+      "authTier": "Tier 2: Bounded Agent Ed25519",
+      "hash": "a0b0851a24bdfefab9ef1f310eb090a5d4d9a56ef868f0bc9a78d810ea7436ce",
+      "cpuInstructions": 6014148,
+      "feeChargedStroops": "5196514",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/a0b0851a24bdfefab9ef1f310eb090a5d4d9a56ef868f0bc9a78d810ea7436ce"
+    },
+    {
+      "step": "Open MPP streaming channel (5 XLM escrow)",
+      "contract": "CA6O7KXCEKBI3S5TZFQ3Q45W3DJWEBKVXA3JJRNT4KSLP4TFPTLRTNW3",
+      "method": "open_session",
+      "authTier": "Tier 2: Bounded Agent Ed25519",
+      "hash": "2b35e38f9f6b55d9a4052734095fe16e7a0b4c4f7b3b9e66aa03bd3365e61ce1",
+      "cpuInstructions": 5923038,
+      "feeChargedStroops": "3270705",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/2b35e38f9f6b55d9a4052734095fe16e7a0b4c4f7b3b9e66aa03bd3365e61ce1"
+    },
+    {
+      "step": "Settle & close MPP channel (1.2 XLM paid, 3.8 XLM refunded)",
+      "contract": "CA6O7KXCEKBI3S5TZFQ3Q45W3DJWEBKVXA3JJRNT4KSLP4TFPTLRTNW3",
+      "method": "settle_session",
+      "authTier": "Merchant + Off-Chain Ed25519 Commitment",
+      "hash": "cecc20a4cb7719de7b0368a400a6ca06630cde450279f262b0acde1c5bcfbc3f",
+      "cpuInstructions": 2073980,
+      "feeChargedStroops": "12525",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/cecc20a4cb7719de7b0368a400a6ca06630cde450279f262b0acde1c5bcfbc3f"
+    }
+  ]
+}
